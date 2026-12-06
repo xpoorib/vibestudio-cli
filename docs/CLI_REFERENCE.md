@@ -149,11 +149,15 @@ Masks: `--mask '{"shape":"ellipse"}'` or `{"file": "mask.png", "feather": 10}`.
 vibe plan [--output O] [--quality Q] [--resolution WxH] [--fps N] [--json]
 vibe render [--output O] [--quality preview|medium|high|max] [--format F] [--codec C]
             [--resolution WxH] [--fps N] [--force] [--background] [--no-cache]
+            [--safe-guides [PRESET]]
 vibe export --format mp4|mov|mkv|webm|gif|wav|mp3 [--codec h264|h265|vp9|prores|gif|pcm|mp3]
             [--output O] [--resolution WxH] [--fps N] [--quality Q] [--force] [--background]
 ```
 Formats: mp4/h264(+aac), mov, mkv, webm/vp9(+opus), gif (palette), wav/pcm,
 mp3. `--quality preview` = 540p/30fps drafts; `max` = crf 14.
+`--safe-guides [PRESET]` burns in Instagram safe-area guides (default preset:
+instagram-reel-1080x1920-30fps): UI strips dimmed, safe rectangle outlined in
+red — render again without the flag for a clean output.
 
 ## vibe jobs
 ```

@@ -291,3 +291,15 @@ def test_background_job_lifecycle(project, tmp_path, monkeypatch):
     from vibestudio.rendering.executor import execute_plan
     report = execute_plan(plan, project, progress_enabled=False)
     assert (tmp_path / "job.mp4").is_file()
+
+
+def test_safe_guides_filters_shape():
+    from vibestudio.rendering.builder import safe_guides_filters
+    flt = safe_guides_filters((1080, 1920),
+                              {"top": 0.14, "bottom": 0.12, "right": 0.10})
+    assert len(flt) == 1 and "drawbox" in flt[0]
+    assert "color=red@0.8" in flt[0]
+    # 1080 * (1 - 0.10) = 972 -> right strip starts at x=972
+    assert "x=972" in flt[0]
+    with pytest.raises(Exception):
+        safe_guides_filters((1080, 1920), {"top": 5.0})

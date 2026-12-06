@@ -34,6 +34,10 @@ def register(sub) -> None:
                    help="run as a background job (survives CLI exit)")
     p.add_argument("--no-cache", action="store_true",
                    help="disable stage cache for this run")
+    p.add_argument("--safe-guides", nargs="?", const="1", default=None,
+                   metavar="PRESET",
+                   help="burn in safe-area guides from a project preset "
+                        "(default: instagram-reel-1080x1920-30fps)")
     p.set_defaults(func=cmd_render, kind="render")
 
     p = sub.add_parser("export", help="export the project (alias of render with "
@@ -50,6 +54,8 @@ def register(sub) -> None:
     p.add_argument("--force", action="store_true")
     p.add_argument("--background", action="store_true")
     p.add_argument("--no-cache", action="store_true")
+    p.add_argument("--safe-guides", nargs="?", const="1", default=None,
+                   metavar="PRESET")
     p.set_defaults(func=cmd_render, kind="export")
 
     p = sub.add_parser("plan", help="show the render plan without executing")
@@ -111,8 +117,21 @@ def _make_plan(args, project):
         project.data["export"]["fps"] = args.fps
     if args.no_cache:
         project.data.setdefault("settings", {})["enable_cache"] = False
+    guides = None
+    sg = getattr(args, "safe_guides", None)
+    if sg:
+        from vibestudio.presets.library import PROJECT_PRESETS
+        name = sg if isinstance(sg, str) and sg not in ("1", "true", "yes") \
+            else "instagram-reel-1080x1920-30fps"
+        if name not in PROJECT_PRESETS:
+            raise UsageError(f"Unknown preset {name!r} for --safe-guides. "
+                             "Run `vibe presets list` for names.")
+        zones = PROJECT_PRESETS[name].get("safe_zones")
+        if not zones:
+            raise UsageError(f"Preset {name!r} defines no safe_zones.")
+        guides = zones
     plan = build_plan(project, output=output, force=args.force,
-                      resolution=res, fps=args.fps)
+                      resolution=res, fps=args.fps, safe_guides=guides)
     return plan, Path(output)
 
 

@@ -47,9 +47,45 @@ def _unit_stream_len(unit: list[dict], links: list[dict]) -> float:
             - sum(l["duration"] for l in links))
 
 
+def safe_guides_filters(canvas: tuple[int, int],
+                        zones: dict) -> list[str]:
+    """Real burn-in safe-area guides (semi-transparent boxes + lines).
+
+    zones: {"top": 0.14, "bottom": 0.12, "right": 0.10, "left": 0.0}
+    fractions of the canvas; the inner rectangle is the safe area.
+    """
+    W, H = canvas
+    top = float(zones.get("top", 0.0))
+    bottom = float(zones.get("bottom", 0.0))
+    right = float(zones.get("right", 0.0))
+    left = float(zones.get("left", 0.0))
+    if min(top, bottom, right, left) < 0 or max(top, bottom) >= 0.9:
+        raise ProjectError("safe_zones fractions out of range")
+    x0 = round(left * W)
+    y0 = round(top * H)
+    w = max(2, W - round(left * W) - round(right * W))
+    h = max(2, H - round(top * H) - round(bottom * H))
+    # dim only the unsafe strips (editor convention: the safe area stays
+    # fully visible) + red frame on the boundary
+    boxes = []
+    if y0 > 0:
+        boxes.append(f"drawbox=x=0:y=0:w={W}:h={y0}:color=black@0.45:t=fill")
+    yb = y0 + h
+    if yb < H:
+        boxes.append(f"drawbox=x=0:y={yb}:w={W}:h={H - yb}:color=black@0.45:t=fill")
+    if x0 > 0:
+        boxes.append(f"drawbox=x=0:y={y0}:w={x0}:h={h}:color=black@0.45:t=fill")
+    xr = x0 + w
+    if xr < W:
+        boxes.append(f"drawbox=x={xr}:y={y0}:w={W - xr}:h={h}:color=black@0.45:t=fill")
+    boxes.append(f"drawbox=x={x0}:y={y0}:w={w}:h={h}:color=red@0.8:t=3")
+    return [",".join(boxes)]
+
+
 def build_plan(project, *, output: str | Path, quality: str | None = None,
                resolution: tuple[int, int] | None = None, fps: float | None = None,
-               force: bool = False, skip_export: bool = False) -> dict:
+               force: bool = False, skip_export: bool = False,
+               safe_guides: dict | None = None) -> dict:
     data = project.data
     canvas = project.resolution
     W, H = canvas
@@ -352,7 +388,8 @@ def build_plan(project, *, output: str | Path, quality: str | None = None,
         "resolution": list(export_res),
         "fps": export_fps,
         "subtitles": subtitles,
-        "extra_video_filters": extra_filters,
+        "extra_video_filters": extra_filters + (safe_guides_filters(canvas, safe_guides)
+                                                if safe_guides else []),
         "output": str(output),
         "force": bool(force),
         "normalize_audio": bool(exp.get("normalize_audio")),
