@@ -93,12 +93,9 @@ def request_cancel(project, job_id: str) -> dict:
     if job["status"] in ("done", "failed", "cancelled"):
         return job
     update_job(project, job_id, cancel_requested=True)
-    # also signal the process (SIGTERM / taskkill)
-    if job.get("pid"):
-        terminate_pid(int(job["pid"]), force=False)
-    job = read_job(project, job_id)
-    job["status"] = job.get("status")
-    return job
+    # No SIGTERM here: the worker polls the flag between stages and records
+    # status="cancelled" itself (a hard kill would lose the state transition).
+    return read_job(project, job_id)
 
 
 def refresh_status(project, job_id: str) -> dict:
@@ -109,10 +106,13 @@ def refresh_status(project, job_id: str) -> dict:
     pid = job.get("pid")
     if pid and pid_alive(int(pid)):
         return job
-    # process ended without updating state (crash) - check for output marker
+    # process ended without updating state (crash or hard kill)
     log_path = Path(job["log"])
     tail = log_path.read_text(errors="replace")[-500:] if log_path.is_file() else ""
-    if job.get("output") and Path(job["output"]).is_file():
+    if job.get("cancel_requested"):
+        update_job(project, job_id, status="cancelled",
+                   finished_at=time.strftime("%Y-%m-%dT%H:%M:%S"))
+    elif job.get("output") and Path(job["output"]).is_file():
         update_job(project, job_id, status="done",
                    finished_at=time.strftime("%Y-%m-%dT%H:%M:%S"))
     else:

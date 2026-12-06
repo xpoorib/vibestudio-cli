@@ -12,7 +12,8 @@ import json
 import time
 from pathlib import Path
 
-from vibestudio.core.errors import RenderError, ExistsError, ProjectError
+from vibestudio.core.errors import (CancelledError, ExistsError, ProjectError,
+                                    RenderError)
 from vibestudio.core.ffmpeg import FFmpegRunner
 from vibestudio.core.logs import get_logger
 from vibestudio.core.progress import MultiStageProgress

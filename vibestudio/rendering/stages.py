@@ -529,13 +529,31 @@ def export_args(spec: dict, audio_loudnorm_filter: str | None = None) -> list[st
 
 
 def loudnorm_filter(target_i: float = -16.0, measured: dict | None = None) -> str:
-    if measured:
+    if measured and _measured_usable(measured):
         return (f"loudnorm=I={target_i}:TP=-1.5:LRA=11"
                 f":measured_I={measured['input_i']}:measured_TP={measured['input_tp']}"
                 f":measured_LRA={measured['input_lra']}"
                 f":measured_thresh={measured['input_thresh']}"
                 f":offset={measured['target_offset']}:linear=true")
+    # Degenerate measurement (digital silence, clipped stats) - loudnorm
+    # rejects out-of-range measured_* values; fall back to dynamic mode.
     return f"loudnorm=I={target_i}:TP=-1.5:LRA=11"
+
+
+def _measured_usable(m: dict) -> bool:
+    """loudnorm's linear mode needs finite, in-range measured stats."""
+    import math
+    ranges = {"input_i": (-70.0, -5.0), "input_tp": (-70.0, 10.0),
+              "input_lra": (0.0, 51.0), "input_thresh": (-70.0, 0.0),
+              "target_offset": (-30.0, 30.0)}
+    for k, (lo, hi) in ranges.items():
+        try:
+            v = float(m[k])
+        except (KeyError, TypeError, ValueError):
+            return False
+        if not math.isfinite(v) or v < lo or v > hi:
+            return False
+    return True
 
 
 def parse_loudnorm_measurement(stderr_text: str) -> dict | None:

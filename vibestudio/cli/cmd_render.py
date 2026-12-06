@@ -318,6 +318,19 @@ def run_background_job(job_id: str) -> int:
                   current_stage=sid, stage_fraction=round(fraction, 4))
 
     cancel = make_cancel_check(project, job_id)
+
+    # A SIGTERM (e.g. taskkill / external stop) must still land in the job
+    # file as "cancelled", not silently kill the worker.
+    import signal
+
+    def _sigterm_handler(signum, frame):
+        raise CancelledError(f"Worker received signal {signum}")
+
+    try:
+        signal.signal(signal.SIGTERM, _sigterm_handler)
+    except (ValueError, OSError):
+        pass  # not main thread / unsupported
+
     try:
         report = execute_plan(plan, project, progress_enabled=False,
                               cancel_check=cancel, stage_callback=stage_cb)
