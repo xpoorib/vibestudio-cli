@@ -1,0 +1,78 @@
+{
+  "cinematic": {
+    "description": "Teal-orange cinematic grade, soft contrast, slight vignette",
+    "filters": [
+      "eq=contrast=1.07:saturation=0.92:gamma=0.98",
+      "colorbalance=rs=-0.03:bs=0.06:rm=-0.02:bm=0.04",
+      "unsharp=5:5:0.35",
+      "vignette=PI/5"
+    ]
+  },
+  "dark_tech": {
+    "description": "Dark moody tech look, cool shadows, crisp highlights",
+    "filters": [
+      "eq=contrast=1.15:brightness=-0.04:saturation=0.75:gamma=0.94",
+      "colorbalance=bs=0.10:bm=0.04:gh=0.02",
+      "unsharp=5:5:0.5"
+    ]
+  },
+  "neon_cyberpunk": {
+    "description": "Neon cyberpunk: magenta/teal push, punchy saturation",
+    "filters": [
+      "eq=contrast=1.18:saturation=1.35:gamma=1.02",
+      "colorbalance=rm=0.12:bm=0.14:rs=-0.05:bs=0.10",
+      "unsharp=5:5:0.6"
+    ]
+  },
+  "warm_film": {
+    "description": "Warm filmic grade with gentle roll-off",
+    "filters": [
+      "eq=contrast=1.05:saturation=1.05:gamma=1.04",
+      "colorbalance=rm=0.08:gm=0.02:bm=-0.06",
+      "curves=all='0/0.02 0.5/0.52 1/0.98'"
+    ]
+  },
+  "cold_steel": {
+    "description": "Cold desaturated steel-blue look",
+    "filters": [
+      "eq=contrast=1.10:saturation=0.65:gamma=0.97",
+      "colorbalance=bs=0.12:rs=-0.06:gs=-0.02"
+    ]
+  },
+  "vibrant_pop": {
+    "description": "Social-media pop: vivid saturation, bright mids",
+    "filters": [
+      "eq=contrast=1.12:brightness=0.03:saturation=1.30",
+      "unsharp=5:5:0.45"
+    ]
+  },
+  "bw_noir": {
+    "description": "High-contrast black and white noir",
+    "filters": [
+      "hue=s=0",
+      "eq=contrast=1.25:gamma=0.95",
+      "vignette=PI/4.5"
+    ]
+  },
+  "high_retention": {
+    "description": "Punchy short-form grade: boosted contrast and color",
+    "filters": [
+      "eq=contrast=1.20:saturation=1.25:brightness=0.02",
+      "unsharp=5:5:0.55"
+    ]
+  },
+  "minimal_tech": {
+    "description": "Clean minimal tech: neutral whites, soft contrast",
+    "filters": [
+      "eq=contrast=1.04:saturation=0.98:gamma=1.01",
+      "colorbalance=bs=0.03:rs=-0.01"
+    ]
+  },
+  "ai_showcase": {
+    "description": "Product showcase: clean, bright, crisp detail",
+    "filters": [
+      "eq=contrast=1.08:brightness=0.05:saturation=1.10:gamma=1.03",
+      "unsharp=5:5:0.65"
+    ]
+  }
+}

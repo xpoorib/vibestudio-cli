@@ -1,0 +1,188 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "vibestudio/project.schema.json",
+  "title": "VibeStudio project",
+  "type": "object",
+  "required": ["schema_version", "project", "tracks"],
+  "properties": {
+    "schema_version": { "type": "integer", "minimum": 1 },
+    "project": {
+      "type": "object",
+      "required": ["name", "resolution", "fps"],
+      "properties": {
+        "name": { "type": "string", "minLength": 1, "maxLength": 200 },
+        "resolution": {
+          "type": "array", "items": { "type": "integer", "minimum": 2 }, "minItems": 2, "maxItems": 2
+        },
+        "fps": { "type": "number", "exclusiveMinimum": 0, "maximum": 480 },
+        "duration": { "type": "number", "minimum": 0 },
+        "created_at": { "type": "string" },
+        "modified_at": { "type": "string" },
+        "generator": { "type": "string" }
+      },
+      "additionalProperties": true
+    },
+    "media": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "path", "type"],
+        "properties": {
+          "id": { "type": "string" },
+          "path": { "type": "string" },
+          "type": { "enum": ["video", "audio", "image", "comp", "unknown"] },
+          "duration": { "type": "number" },
+          "width": { "type": "integer" },
+          "height": { "type": "integer" },
+          "fps": { "type": "number" },
+          "codec": { "type": "string" },
+          "has_audio": { "type": "boolean" },
+          "size": { "type": "integer" },
+          "hash": { "type": "string" },
+          "imported_at": { "type": "string" }
+        },
+        "additionalProperties": true
+      }
+    },
+    "tracks": {
+      "type": "object",
+      "properties": {
+        "video": { "$ref": "#/definitions/trackList" },
+        "audio": { "$ref": "#/definitions/trackList" },
+        "graphics": { "$ref": "#/definitions/trackList" }
+      },
+      "additionalProperties": false
+    },
+    "effects": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "type", "target"],
+        "properties": {
+          "id": { "type": "string" },
+          "type": { "enum": ["grade", "lut", "eq", "chroma-key", "mask", "stabilize-note"] },
+          "target": { "type": "string" },
+          "params": { "type": "object" }
+        },
+        "additionalProperties": true
+      }
+    },
+    "transitions": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "clip_a", "clip_b", "type", "duration"],
+        "properties": {
+          "id": { "type": "string" },
+          "clip_a": { "type": "string" },
+          "clip_b": { "type": "string" },
+          "type": {
+            "enum": ["fade", "dissolve", "wipeleft", "wiperight", "wipeup", "wipedown",
+                     "slideleft", "slideright", "slideup", "slidedown", "circleopen",
+                     "circleclose", "radial", "pixelize", "hblur", "smoothleft",
+                     "smoothright", "smoothup", "smoothdown", "distance", "diagtl",
+                     "diagtr", "diagbl", "diagbr", "hlwind", "hrwind", "squeezev",
+                     "squeezeh", "zoomin"]
+          },
+          "duration": { "type": "number", "exclusiveMinimum": 0, "maximum": 10 }
+        },
+        "additionalProperties": false
+      }
+    },
+    "subtitles": {
+      "type": "object",
+      "properties": {
+        "cues": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["start", "end", "text"],
+            "properties": {
+              "start": { "type": "number", "minimum": 0 },
+              "end": { "type": "number", "minimum": 0 },
+              "text": { "type": "string" }
+            }
+          }
+        },
+        "style": { "type": "object" },
+        "burn_in": { "type": "boolean" }
+      },
+      "additionalProperties": true
+    },
+    "export": {
+      "type": "object",
+      "properties": {
+        "format": { "enum": ["mp4", "mov", "mkv", "webm", "gif", "wav", "mp3"] },
+        "codec": { "enum": ["h264", "h265", "vp9", "gif", "pcm", "mp3", "prores"] },
+        "quality": { "enum": ["preview", "medium", "high", "max"] },
+        "resolution": { "type": ["array", "null"], "items": { "type": "integer" }, "minItems": 2, "maxItems": 2 },
+        "fps": { "type": ["number", "null"] },
+        "audio_codec": { "type": ["string", "null"] },
+        "audio_bitrate": { "type": ["string", "null"] },
+        "normalize_audio": { "type": "boolean" },
+        "loudness_target": { "type": "number" }
+      },
+      "additionalProperties": true
+    },
+    "settings": {
+      "type": "object",
+      "properties": {
+        "use_proxies": { "type": "boolean" },
+        "enable_cache": { "type": "boolean" },
+        "cache_max_mb": { "type": "integer" }
+      },
+      "additionalProperties": true
+    },
+    "history": {
+      "type": "array",
+      "items": { "type": "object" }
+    }
+  },
+  "definitions": {
+    "trackList": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["name", "clips"],
+        "properties": {
+          "name": { "type": "string" },
+          "gain": { "type": "number" },
+          "clips": {
+            "type": "array",
+            "items": { "$ref": "#/definitions/clip" }
+          }
+        },
+        "additionalProperties": true
+      }
+    },
+    "clip": {
+      "type": "object",
+      "required": ["id", "media", "start", "in", "out"],
+      "properties": {
+        "id": { "type": "string" },
+        "media": { "type": "string" },
+        "track": { "type": "string" },
+        "start": { "type": "number", "minimum": 0 },
+        "in": { "type": "number", "minimum": 0 },
+        "out": { "type": "number", "minimum": 0 },
+        "speed": { "type": "number", "exclusiveMinimum": 0 },
+        "reversed": { "type": "boolean" },
+        "opacity": { "type": "number", "minimum": 0, "maximum": 1 },
+        "volume": { "type": "number", "minimum": 0, "maximum": 4 },
+        "fade_in": { "type": "number", "minimum": 0 },
+        "fade_out": { "type": "number", "minimum": 0 },
+        "position": {
+          "anyOf": [
+            { "type": ["array", "null"], "items": { "type": "number" }, "minItems": 2, "maxItems": 2 },
+            { "type": "string" }
+          ]
+        },
+        "scale": { "type": "number", "exclusiveMinimum": 0 },
+        "rotation": { "type": "number" },
+        "filters": { "type": "array", "items": { "type": "string" } },
+        "label": { "type": "string" }
+      },
+      "additionalProperties": true
+    }
+  }
+}
