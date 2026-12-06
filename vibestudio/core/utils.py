@@ -29,17 +29,22 @@ def parse_time(value: str | float | int, what: str = "time") -> float:
             raise UsageError(f"{what} must not be negative, got {value}")
         return v
     s = str(value).strip()
-    m = _TIME_RE.match(s)
-    if not m:
+    if not s:
+        raise UsageError(f"Invalid {what}: empty value")
+    parts = s.split(":")
+    try:
+        if len(parts) == 1:
+            total = float(parts[0])
+        elif len(parts) == 2:
+            total = int(parts[0]) * 60 + float(parts[1])
+        elif len(parts) == 3:
+            total = int(parts[0]) * 3600 + int(parts[1]) * 60 + float(parts[2])
+        else:
+            raise ValueError
+    except ValueError:
         raise UsageError(
-            f"Invalid {what}: {value!r}. Use seconds ('5.5'), 'mm:ss' or 'hh:mm:ss'."
-        )
-    h = int(m.group("h") or 0)
-    mi = int(m.group("m") or 0)
-    sec = float(m.group("s"))
-    if h and not m.group("m"):
-        raise UsageError(f"Invalid {what}: {value!r}. Missing minutes part.")
-    total = h * 3600 + mi * 60 + sec
+            f"Invalid {what}: {value!r}. Use seconds ('5.5'), 'mm:ss' or "
+            f"'hh:mm:ss'.")
     if total < 0:
         raise UsageError(f"{what} must not be negative, got {value}")
     return total

@@ -226,7 +226,8 @@ _BITRATE_RE = re.compile(r"bitrate:\s*(\d+)\s*kb/s")
 _FORMAT_RE = re.compile(r"Input #\d+, ([\w,]+), from")
 _STREAM_SPLIT_RE = re.compile(r"\n\s*Stream #")
 _VIDEO_RE = re.compile(
-    r"Video:\s*([A-Za-z0-9_]+)[^,]*,\s*([^,]+),\s*(\d+)x(\d+)")
+    r"Video:\s*([A-Za-z0-9_]+).*?(\d{2,5})x(\d{2,5})", re.S)
+_PIXFMT_RE = re.compile(r"Video:\s*[A-Za-z0-9_]+,\s*([a-zA-Z0-9_]+)")
 _FPS_RE = re.compile(r"([\d.]+)\s*fps")
 _TBR_RE = re.compile(r"([\d.]+)\s*tbr")
 _ROT_DISPLAY_RE = re.compile(r"displaymatrix.*rotation of (-?\d+)")
@@ -276,7 +277,10 @@ def _probe_ffmpeg_parse(p: Path) -> MediaInfo:
             m = _VIDEO_RE.search(head)
             if not m:
                 continue
-            codec, pix_fmt, w, h = m.group(1), m.group(2), int(m.group(3)), int(m.group(4))
+            codec = m.group(1)
+            w, h = int(m.group(2)), int(m.group(3))
+            pm = _PIXFMT_RE.search(head)
+            pix_fmt = pm.group(1) if pm else ""
             fps = 0.0
             m = _FPS_RE.search(head) or _TBR_RE.search(head)
             if m:
@@ -319,7 +323,13 @@ def _probe_ffmpeg_parse(p: Path) -> MediaInfo:
         raise MediaError(f"No decodable video or audio stream found in {p.name}")
 
     if info.media_type == "video" and not info.duration:
-        raise MediaError(f"Could not determine duration of {p.name} - file may be corrupt.")
+        # still images (png_pipe / image2 demuxers) legitimately have no duration
+        if info.format and not any(k in info.format.lower() for k in
+                                   ("image", "pipe", "bmp", "jpeg", "png",
+                                    "tiff", "webp", "gif")):
+            raise MediaError(f"Could not determine duration of {p.name} - "
+                             "file may be corrupt.")
+        info.media_type = "image"
     return info
 
 

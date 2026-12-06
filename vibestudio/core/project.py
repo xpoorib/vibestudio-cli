@@ -249,8 +249,27 @@ class Project:
     # ------------------------------------------------------------- media
 
     def add_media(self, file_path: str | Path, media_id: str | None = None) -> dict:
-        """Probe a file and register it. Never copies or modifies user files."""
+        """Register a file. Media files are probed; VibeMotion composition
+        JSONs (.json, comp schema) are registered as renderable comps.
+        Never copies or modifies user files."""
         f = Path(file_path).expanduser().resolve()
+        if f.suffix.lower() == ".json":
+            from vibestudio.motion.comp import Comp
+            try:
+                comp = Comp.load(f)
+            except (InputError, ProjectError) as e:
+                raise MediaError(f"Not a valid composition: {f.name} ({e})")
+            existing = {m["path"] for m in self.data.get("media", [])}
+            if str(f) in existing:
+                raise ProjectError(f"Already imported: {f}")
+            mid = media_id or self._next_media_id()
+            entry = {
+                "id": mid, "path": str(f), "type": "comp",
+                "duration": comp.duration, "imported_at": _now(),
+                "size": f.stat().st_size,
+            }
+            self.data.setdefault("media", []).append(entry)
+            return entry
         try:
             info: MediaInfo = probe(f)
         except MediaError as e:
@@ -289,10 +308,12 @@ class Project:
         return None
 
     def find_media_by_name(self, name_or_path: str) -> dict | None:
-        """Find a media entry by id, file name or path."""
+        """Find a media entry by id, file name, file stem or path."""
         n = str(name_or_path)
         for m in self.data.get("media", []):
-            if m["id"] == n or Path(m["path"]).name == n or Path(m["path"]) == Path(n).resolve():
+            p = Path(m["path"])
+            if (m["id"] == n or p.name == n or p.stem == n
+                    or p == Path(n).expanduser().resolve()):
                 return m
         return None
 

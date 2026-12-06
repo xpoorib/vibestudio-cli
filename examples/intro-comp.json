@@ -1,0 +1,57 @@
+{
+  "comp": {
+    "name": "intro",
+    "resolution": [1080, 1920],
+    "fps": 30,
+    "duration": 3.5,
+    "background": null,
+    "layers": [
+      {
+        "name": "bg",
+        "type": "gradient",
+        "start": 0,
+        "duration": 3.5,
+        "gradient": {"kind": "linear", "from": "#0A0E1A", "to": "#000000", "angle": 60}
+      },
+      {
+        "name": "particles",
+        "type": "particles",
+        "start": 0,
+        "duration": 3.5,
+        "particles": {"count": 90, "speed": 50, "spawn": "bottom",
+                      "color": "#38BDF8", "size": [2, 5], "lifetime": 3.5,
+                      "drift": 14, "seed": 42}
+      },
+      {
+        "name": "title",
+        "type": "text",
+        "start": 0.5,
+        "duration": 3,
+        "text": {"text": "DEV TUBE", "font_size": 88, "bold": true,
+                 "color": "#F8FAFC", "align": "center"},
+        "position": [540, 806],
+        "animation": {"type": "kinetic", "stagger": 0.09, "duration": 0.4},
+        "effects": [{"type": "glow", "params": {"intensity": 0.6, "radius": 10}}]
+      },
+      {
+        "name": "subtitle",
+        "type": "text",
+        "start": 1,
+        "duration": 2.5,
+        "text": {"text": "weekly builds", "font_size": 42, "bold": false,
+                 "color": "#94A3B8", "align": "center"},
+        "position": [540, 936],
+        "animation": {"type": "slide_up", "duration": 0.5, "distance": 40}
+      },
+      {
+        "name": "line",
+        "type": "shape",
+        "start": 1.2,
+        "duration": 2.3,
+        "shape": {"kind": "rect", "size": [540, 6], "fill": "#22D3EE", "radius": 3},
+        "position": [540, 1016],
+        "animation": {"type": "slide_left", "duration": 0.5, "distance": 540}
+      }
+    ]
+  }
+}

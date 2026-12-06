@@ -11,6 +11,7 @@ from vibestudio.core.errors import UsageError, InputError, ProjectError
 from vibestudio.core.media import probe
 from vibestudio.core.utils import safe_output_path, parse_time
 from vibestudio.transitions.types import validate_transition_type
+from vibestudio.rendering.builder import clip_timeline_duration
 from vibestudio.cli.helpers import find_project, output_json, print_table, ok
 
 
@@ -371,7 +372,8 @@ def cmd_speed(args) -> int:
     clip["speed"] = args.factor
     proj.autosave()
     proj.save()
-    new_dur = clip_timeline_duration(clip)
+    from vibestudio.rendering.builder import clip_timeline_duration as _ctd
+    new_dur = _ctd(clip)
     ok(f"{clip['id']}: speed {old:g}x -> {args.factor:g}x "
        f"(timeline duration {new_dur:.2f}s)")
     return 0
@@ -405,6 +407,7 @@ def cmd_subtitles_generate(args) -> int:
         audio_src.parent.mkdir(parents=True, exist_ok=True)
         extract_audio(src, audio_src, format="wav", force=True)
 
+    language = None if (args.language or "").lower() in ("", "auto") else args.language
     if args.transcript:
         from vibestudio.video.subtitles import generate_from_transcript
         cues = generate_from_transcript(audio_src, args.transcript, out)
@@ -412,7 +415,7 @@ def cmd_subtitles_generate(args) -> int:
     else:
         from vibestudio.video.subtitles import generate_with_whisper
         cues = generate_with_whisper(audio_src, out, model_size=args.whisper_model,
-                                     language=args.language)
+                                     language=language)
         method = f"faster-whisper local ({args.whisper_model})"
     proj.data.setdefault("subtitles", {"cues": [], "style": {}, "burn_in": False})
     proj.data["subtitles"]["cues"] = cues

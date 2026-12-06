@@ -247,7 +247,14 @@ def _run_export(spec: dict, out_file: Path, runner: FFmpegRunner,
             loudnorm = st.loudnorm_filter(spec.get("loudness_target", -16.0))
             log.warning("loudnorm measurement unavailable; using dynamic mode")
 
-    args = st.export_args(spec, audio_loudnorm_filter=loudnorm) + [str(out_file)]
+    args = st.export_args(spec, audio_loudnorm_filter=loudnorm)
+    # export_args already ends with spec["output"]; encode directly to the
+    # destination (single encode), then expose it as the stage work file
+    dest = Path(spec["output"])
+    dest.parent.mkdir(parents=True, exist_ok=True)
     runner.run(args, progress=lambda f, p: msp.update_stage(f),
                total_duration=spec.get("total", 0),
                inputs=[video] + ([audio] if audio else []))
+    if dest.resolve() != out_file.resolve():
+        import shutil as _sh
+        _sh.copy2(dest, out_file)

@@ -18,3 +18,9 @@ dist/
 tests-output/
 *.log
 vibestudio/bin/
+
+# example generated outputs
+examples/**/out-*.mp4
+examples/**/clip_*.mp4
+examples/**/title-intro.json
+examples/**/project.json

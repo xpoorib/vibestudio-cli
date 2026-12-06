@@ -28,6 +28,7 @@ def register(sub) -> None:
     pc.add_argument("--duration", type=float, required=True)
     pc.add_argument("--background", default="#000000")
     pc.add_argument("--background-image", default=None)
+    pc.add_argument("--force", action="store_true", help="overwrite existing file")
     pc.set_defaults(func=cmd_comp_create)
 
     pc = csub.add_parser("add-layer", help="add a layer to a composition")
@@ -113,7 +114,10 @@ def register(sub) -> None:
     pp.add_argument("--force", action="store_true", help="overwrite existing file")
     pp.set_defaults(func=cmd_preset_logo_reveal)
 
-    ps = msub.add_parser("effect", help="attach an effect to a layer")
+    ps = msub.add_parser("effect", help="attach an effect to a layer "
+                                        "(also: `vibe motion effect add ...`)")
+    ps.add_argument("action", nargs="?", default=None,
+                    help=argparse.SUPPRESS)  # accepts literal 'add'
     ps.add_argument("comp", help="composition .json path")
     ps.add_argument("--layer", required=True, help="layer name")
     ps.add_argument("--type", required=True,
@@ -323,6 +327,9 @@ def cmd_preset_logo_reveal(args) -> int:
 # ---------------------------------------------------------------- effects
 
 def cmd_effect_add(args) -> int:
+    if getattr(args, "action", None) not in (None, "add"):
+        raise UsageError(f"Unknown action {args.action!r} "
+                         "(usage: vibe motion effect [add] <comp> ...)")
     comp = Comp.load(args.comp)
     layer = _find_layer(comp, args.layer)
     if args.remove:

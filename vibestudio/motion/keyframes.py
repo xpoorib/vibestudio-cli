@@ -21,8 +21,10 @@ def ease(t: float, kind: str = "linear") -> float:
     if kind == "sine":
         return 0.5 - 0.5 * math.cos(math.pi * t)
     if kind == "back":
+        # easeOutBack: overshoot then settle at 1
         c1, c3 = 1.70158, 2.70158
-        return c3 * t * t * t - c1 * t * t + t
+        u = t - 1
+        return 1 + c3 * u * u * u + c1 * u * u
     if kind == "bounce":
         n1, d1 = 7.5625, 2.75
         if t < 1 / d1:
