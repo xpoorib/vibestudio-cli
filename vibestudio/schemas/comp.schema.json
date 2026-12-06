@@ -1,0 +1,66 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "vibestudio/comp.schema.json",
+  "title": "VibeMotion composition",
+  "type": "object",
+  "required": ["comp"],
+  "properties": {
+    "comp": {
+      "type": "object",
+      "required": ["resolution", "fps", "duration"],
+      "properties": {
+        "name": { "type": "string" },
+        "resolution": { "type": "array", "items": { "type": "integer" }, "minItems": 2, "maxItems": 2 },
+        "fps": { "type": "number", "exclusiveMinimum": 0 },
+        "duration": { "type": "number", "exclusiveMinimum": 0 },
+        "background": { "type": ["string", "null"] },
+        "background_image": { "type": ["string", "null"] },
+        "camera": { "type": "object" },
+        "layers": {
+          "type": "array",
+          "items": { "$ref": "#/definitions/layer" }
+        }
+      },
+      "additionalProperties": true
+    }
+  },
+  "definitions": {
+    "layer": {
+      "type": "object",
+      "required": ["type"],
+      "properties": {
+        "name": { "type": "string" },
+        "type": { "enum": ["text", "shape", "image", "video", "particles", "gradient", "adjustment"] },
+        "start": { "type": "number", "minimum": 0 },
+        "duration": { "type": ["number", "null"] },
+        "opacity": { "type": ["number", "object"] },
+        "position": { "type": ["array", "object", "string"] },
+        "scale": { "type": ["number", "object"] },
+        "rotation": { "type": ["number", "object"] },
+        "text": { "type": "object" },
+        "shape": { "type": "object" },
+        "image": { "type": "object" },
+        "video": { "type": "object" },
+        "particles": { "type": "object" },
+        "gradient": { "type": "object" },
+        "adjustments": { "type": "object" },
+        "effects": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["type"],
+            "properties": {
+              "type": { "enum": ["glow", "blur", "shadow", "wave", "vignette", "scanlines", "pixelate", "chroma-key", "outline"] },
+              "params": { "type": "object" }
+            }
+          }
+        },
+        "mask": { "type": ["object", "null"] },
+        "blend": { "type": "string" },
+        "animation": { "type": ["object", "null"] },
+        "keyframes": { "type": "object" }
+      },
+      "additionalProperties": true
+    }
+  }
+}

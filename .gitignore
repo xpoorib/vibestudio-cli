@@ -1,0 +1,26 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+build/
+dist/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# VibeStudio working files (project-local caches are never committed)
+.vibestudio/
+*.vibestudio.bak
+
+# Media test artifacts
+tests-output/
+*.log
+vibestudio/bin/
+
+# example generated outputs
+examples/**/out-*.mp4
+examples/**/clip_*.mp4
+examples/**/title-intro.json
+examples/**/project.json

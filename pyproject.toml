@@ -1,0 +1,57 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "vibestudio"
+version = "0.1.0"
+description = "VibeStudio - autonomous professional video, motion graphics and image editing suite, controlled entirely from the CLI."
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "MIT" }
+authors = [{ name = "VibeStudio Contributors" }]
+keywords = ["video", "ffmpeg", "motion-graphics", "image-editing", "cli"]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Environment :: Console",
+    "Intended Audience :: End Users/Desktop",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+    "Topic :: Multimedia :: Video :: Non-Linear Editor",
+]
+
+# 100% free and open-source runtime dependencies. FFmpeg itself is discovered
+# on the system or pulled through imageio-ffmpeg's static binary (LGPL/GPL).
+dependencies = [
+    "numpy>=1.24",
+    "pillow>=10.0",
+    "opencv-python-headless>=4.8",
+    "imageio-ffmpeg>=0.4.9",
+    "jsonschema>=4.17",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=7.0", "pytest-timeout>=2.1"]
+# Optional local AI extras. The core works without any of these.
+whisper = ["faster-whisper>=1.0.0"]
+rembg = ["rembg>=2.0.50"]
+devtools = ["matplotlib>=3.7"]  # provides extra fonts for development
+
+[project.scripts]
+vibe = "vibestudio.cli.main:main"
+
+[tool.setuptools.packages.find]
+include = ["vibestudio*"]
+
+[tool.setuptools.package-data]
+vibestudio = [
+    "presets/data/*.json",
+    "schemas/*.json",
+    "assets/fonts/*.ttf",
+    "assets/luts/*.cube",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["vibestudio/tests"]
+addopts = "-ra"
+timeout = 600

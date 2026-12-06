@@ -1,0 +1,50 @@
+{
+  "comp": {
+    "name": "lower_third",
+    "resolution": [1080, 1920],
+    "fps": 30,
+    "duration": 4,
+    "background": null,
+    "layers": [
+      {
+        "name": "backing",
+        "type": "shape",
+        "start": 0,
+        "duration": 4,
+        "shape": {"kind": "rect", "size": [778, 190], "fill": "#101728", "radius": 18},
+        "position": [540, 1456],
+        "animation": {"type": "slide_up", "duration": 0.5, "distance": 60},
+        "effects": [{"type": "shadow", "params": {"blur": 24, "opacity": 0.5}}]
+      },
+      {
+        "name": "accent",
+        "type": "shape",
+        "start": 0.25,
+        "duration": 3.75,
+        "shape": {"kind": "rect", "size": [670, 8], "fill": "#22D3EE", "radius": 4},
+        "position": [540, 1558],
+        "animation": {"type": "slide_left", "duration": 0.45, "distance": 670}
+      },
+      {
+        "name": "title",
+        "type": "text",
+        "start": 0.35,
+        "duration": 3.65,
+        "text": {"text": "Alex Rivera", "font_size": 64, "bold": true,
+                 "color": "#FFFFFF", "align": "center"},
+        "position": [540, 1522],
+        "animation": {"type": "slide_up", "duration": 0.4, "distance": 30}
+      },
+      {
+        "name": "sub",
+        "type": "text",
+        "start": 0.55,
+        "duration": 3.45,
+        "text": {"text": "AI Engineer", "font_size": 38, "bold": false,
+                 "color": "#B8C4D9", "align": "center"},
+        "position": [540, 1596],
+        "animation": {"type": "fade_in", "duration": 0.4}
+      }
+    ]
+  }
+}
