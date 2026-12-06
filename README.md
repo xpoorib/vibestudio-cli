@@ -20,8 +20,8 @@ vibe render --output reel.mp4 --quality high
 
 | Engine | What it does | Powered by |
 |---|---|---|
-| **VibeEdit** | Multi-track timeline, trim/cut/retime/reverse, 29 real transitions (xfade), chroma key with true alpha, color grades + `.cube` LUTs, EBU R128 loudness normalization, subtitles (local Whisper or transcript alignment), scene detection, proxies | FFmpeg, OpenCV |
-| **VibeMotion** | Compositions with layers, keyframes + easing (linear/in/out/inout/sine/back/bounce/elastic/expo), kinetic typography, glow/blur/shadow/wave/vignette/scanlines/pixelate/outline, particles, camera moves, motion blur, blend modes, intro/outro/lower-third/logo-reveal builders | NumPy, Pillow, FFmpeg |
+| **VibeEdit** | Multi-track timeline, trim/cut/retime/reverse, 29 real transitions (xfade), chroma key with true alpha, color grades + `.cube` LUTs + tone curves, EBU R128 loudness normalization, subtitles (local Whisper or transcript alignment), scene detection, proxies, **motion tracking** (`video track-motion` makes overlays follow a tracked region) | FFmpeg, OpenCV |
+| **VibeMotion** | Compositions with layers, keyframes + easing (linear/in/out/inout/sine/back/bounce/elastic/expo), kinetic typography, glow/blur/shadow/wave/vignette/scanlines/pixelate/outline/chroma-key, layer masks, particles, camera moves, motion blur, blend modes, intro/outro/lower-third/logo-reveal builders | NumPy, Pillow, FFmpeg |
 | **VibeImage** | Layered documents, 12 blend modes, masks, adjustments, background removal (optional local `rembg` u2net model, or built-in flood-fill for uniform backgrounds), Instagram-safe thumbnails with guide overlays, batch processing | Pillow, OpenCV |
 | **Agent** | `vibe agent "create a 20-second cinematic reel about AI programming"` — plans a storyboard from *your real media*, builds the timeline, adds motion graphics, grades and renders. Rule-based, works offline; optional local Ollama refinement | Local only |
 
@@ -113,7 +113,19 @@ vibe render --quality preview               # fast draft (540p, 30fps cap)
 vibe export --format mp4 --resolution 1080x1920 --fps 30 --quality high
 vibe render --background                    # detached background job
 vibe jobs status job_20260101_120000 --wait
+vibe render --safe-guides                   # burn in Instagram safe-area guides
 ```
+
+### Motion tracking
+```bash
+vibe video track-motion interview.mp4 --region 700,200,220,260
+# then set the overlay clip's motion_track in project.json:
+#   "motion_track": {"file": ".vibestudio/tracks/media_01_track.json",
+#                    "media": "media_01"}
+```
+The overlay (PiP, logo, caption box) then follows the tracked point through
+the whole render — piecewise-linear FFmpeg overlay expressions, no interpolation
+library needed.
 
 ### Agent
 ```bash
