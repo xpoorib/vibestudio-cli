@@ -216,3 +216,78 @@ def test_atomic_write_json(tmp_path):
     f = tmp_path / "data.json"
     atomic_write_json(f, {"a": 1})
     assert json.loads(f.read_text()) == {"a": 1}
+
+
+# ------------------------------------------------------------------ tracking
+
+def test_track_region_follows_synthetic_box(tmp_path):
+    """A synthetic box moving linearly must be followed exactly."""
+    import numpy as np
+    import subprocess
+    import imageio_ffmpeg
+    from vibestudio.video.tracking import (track_region, parse_region,
+                                           points_to_overlay_expr,
+                                           save_track, load_track)
+
+    frames = []
+    for i in range(20):  # 2s @ 10fps, box moves +3px/frame in x, +1 in y
+        f = np.zeros((120, 160, 3), dtype=np.uint8)
+        x = 20 + 3 * i
+        y = 15 + i
+        f[y:y + 20, x:x + 20] = (255, 80, 30)
+        frames.append(f)
+    vid = tmp_path / "moving.mp4"
+    proc = subprocess.Popen(
+        [imageio_ffmpeg.get_ffmpeg_exe(), "-y", "-loglevel", "error",
+         "-f", "rawvideo", "-pix_fmt", "bgr24", "-s", "160x120", "-r", "10",
+         "-i", "pipe:0", "-c:v", "libx264", "-preset", "ultrafast",
+         "-pix_fmt", "yuv420p", str(vid)], stdin=subprocess.PIPE)
+    for f in frames:
+        proc.stdin.write(f[..., ::-1].tobytes())
+    proc.stdin.close()
+    proc.wait()
+
+    track = track_region(vid, (20, 15, 20, 20))
+    assert track["total_frames"] == 20
+    assert track["lost_frames"] == 0
+    last = track["points"][-1]
+    assert last["x"] == 20 + 3 * 19  # 77
+    assert last["y"] == 15 + 19      # 34
+    exprs = points_to_overlay_expr(track["points"])
+    assert "between(t," in exprs["x_expr"] and "gte(t," in exprs["x_expr"]
+    saved = save_track(track, tmp_path / "t.json", force=True)
+    assert load_track(saved)["points"][0]["x"] == 20
+
+
+def test_track_region_rejects_bad_region(tmp_path):
+    from vibestudio.video.tracking import track_region, parse_region
+    with pytest.raises(Exception):
+        parse_region("not,a,region")
+    with pytest.raises(Exception):
+        parse_region("10,10,0,50")  # zero width
+
+
+# ------------------------------------------------------------------ curves
+
+def test_curves_filter_builds_valid_ffmpeg_expr():
+    from vibestudio.video.color import curves_filter
+    f = curves_filter([[0, 0], [128, 110], [255, 255]])
+    assert f.startswith("curves=")
+    assert "0.5020/0.4314" in f
+
+
+def test_curves_filter_rejects_bad_points():
+    from vibestudio.video.color import curves_filter
+    with pytest.raises(Exception):
+        curves_filter([[0, 0]])  # single point
+    with pytest.raises(Exception):
+        curves_filter("nope")
+
+
+def test_image_curves_darkens_midtones():
+    from vibestudio.image.document import apply_adjustments
+    from PIL import Image
+    import numpy as np
+    img = Image.new("RGB", (8, 8), (128, 128, 128))
+    out = apply_adjustments(img, {"curves": [[0, 0], [128, 100], [255, 255]]})
+    assert np.asarray(out)[4, 4][0] == 100

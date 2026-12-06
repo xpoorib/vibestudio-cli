@@ -239,7 +239,20 @@ def apply_adjustments(img: Image.Image, params: dict) -> Image.Image:
     if s != 1.0:
         gray = rgb.mean(axis=2, keepdims=True)
         rgb = np.clip(gray + (rgb - gray) * s, 0, 1)
-    out = np.dstack([rgb * 255, arr[..., 3:4] * 255]).astype(np.uint8)
+    if params.get("curves"):
+        # monotone cubic-ish interpolation of control points (numpy LUT)
+        pts = sorted((p[0] / 255.0, p[1] / 255.0) for p in params["curves"])
+        xs = [p[0] for p in pts]
+        ys = [p[1] for p in pts]
+        if xs[0] > 0:
+            xs.insert(0, 0.0); ys.insert(0, ys[0] * 0.05)
+        if xs[-1] < 1:
+            xs.append(1.0); ys.append(min(1.0, ys[-1] + (1 - ys[-1]) * 0.05))
+        lut = np.interp(np.linspace(0, 1, 256), xs, ys)
+        lut = np.clip(lut, 0, 1)
+        idx = (rgb * 255).astype(np.int32).clip(0, 255)
+        rgb = lut[idx]
+    out = np.dstack([np.clip(rgb, 0, 1) * 255, arr[..., 3:4] * 255]).astype(np.uint8)
     return Image.fromarray(out, "RGBA")
 
 

@@ -34,7 +34,23 @@ def apply_effect(img: Image.Image, fx: dict) -> Image.Image:
     if etype == "outline":
         return outline(img, params.get("color", "#FFFFFF"),
                        int(params.get("width", 3)))
+    if etype == "chroma-key":
+        return chroma_key(img, params.get("color", "#00FF00"),
+                          float(params.get("similarity", 0.12)),
+                          float(params.get("blend", 0.03)))
     raise ValueError(f"Unknown layer effect {etype!r}")
+
+
+def chroma_key(img: Image.Image, color: str = "#00FF00",
+               similarity: float = 0.12, blend: float = 0.03) -> Image.Image:
+    """Per-frame chroma keying on RGBA (real keying, alpha output)."""
+    from vibestudio.core.utils import color_to_rgb_tuple
+    arr = np.asarray(img.convert("RGBA"), dtype=np.float32)
+    key = np.array(color_to_rgb_tuple(color), dtype=np.float32)
+    dist = np.linalg.norm(arr[..., :3] - key[None, None, :], axis=2) / 441.67
+    soft = np.clip((dist - similarity) / max(1e-4, blend + similarity), 0, 1)
+    arr[..., 3] = np.clip(arr[..., 3] * soft, 0, 255)
+    return Image.fromarray(arr.astype(np.uint8), "RGBA")
 
 
 def glow(img: Image.Image, intensity: float = 0.7, radius: float = 8) -> Image.Image:

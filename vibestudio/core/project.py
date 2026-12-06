@@ -255,6 +255,13 @@ class Project:
         f = Path(file_path).expanduser().resolve()
         if f.suffix.lower() == ".json":
             from vibestudio.motion.comp import Comp
+            data = load_json(f)
+            if not isinstance(data, dict) or "comp" not in data:
+                raise MediaError(
+                    f"Cannot import {f.name}: JSON files are only importable "
+                    "as VibeMotion compositions (with a top-level 'comp' key).",
+                    hint="Track files belong in clip 'motion_track' specs, not "
+                         "the media library.")
             try:
                 comp = Comp.load(f)
             except (InputError, ProjectError) as e:

@@ -122,6 +122,16 @@ def register(sub) -> None:
                     help="scene change sensitivity 0..1 (default 0.3)")
     ps.set_defaults(func=cmd_scenes)
 
+    ps = vsub.add_parser("track-motion", help="track a region across frames "
+                                              "(template matching, local)")
+    ps.add_argument("target", help="media id or path")
+    ps.add_argument("--region", required=True, help="x,y,w,h in source pixels")
+    ps.add_argument("--start", type=float, default=0.0)
+    ps.add_argument("--end", type=float, default=None)
+    ps.add_argument("--output", "-o", default=None, help="save track JSON here")
+    ps.add_argument("--force", action="store_true")
+    ps.set_defaults(func=cmd_track_motion)
+
     ps = vsub.add_parser("proxy", help="generate a low-res proxy for smooth editing")
     ps.add_argument("target", help="media id or path")
     ps.add_argument("--output", "-o", default=None)
@@ -485,6 +495,30 @@ def cmd_scenes(args) -> int:
     rows = [{"start": f"{s['start']:.2f}", "end": f"{s['end']:.2f}",
              "duration": f"{s['end'] - s['start']:.2f}"} for s in scenes]
     print_table(rows, ["start", "end", "duration"], title="Detected scenes")
+    return 0
+
+
+def cmd_track_motion(args) -> int:
+    from vibestudio.video.tracking import (parse_region, track_region,
+                                           save_track, points_to_overlay_expr)
+    from vibestudio.core.utils import safe_output_path
+    proj = find_project(args.project)
+    entry = proj.media_entry_or_error(args.target)
+    region = parse_region(args.region)
+    ok(f"Tracking region {region} in {Path(entry['path']).name} "
+       f"(template matching)...")
+    track = track_region(entry["path"], region, start=args.start, end=args.end)
+    lost = track["lost_frames"]
+    exprs = points_to_overlay_expr(track["points"])
+    ok(f"Tracked {track['total_frames']} frames "
+       f"({track['lost_frames']} below confidence, held last position).")
+    out = (Path(args.output) if args.output
+           else proj.workdir() / "tracks" / f"{entry['id']}_track.json")
+    saved = save_track(track, out, force=True)
+    ok(f"Track saved: {saved}")
+    ok(f"Attach to an overlay clip: add the overlay to V2, then set its "
+       f"'motion_track' object in project.json to "
+       f'{{"file": "{saved}", "media": "{entry["id"]}}}')
     return 0
 
 

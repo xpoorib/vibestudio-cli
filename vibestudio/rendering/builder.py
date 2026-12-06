@@ -410,6 +410,46 @@ def _emit_clip_video_stage(add_stage, clip: dict, entry: dict, canvas,
                      inputs=[str(src)])
 
 
+def _tracked_position_expr(clip: dict, project, canvas) -> dict | None:
+    """Resolve a clip's `track` spec into canvas-space overlay expressions.
+
+    Track points are stored in the SOURCE media's pixel space; they are
+    mapped to the canvas assuming that media is displayed full-canvas with
+    contain fit (the standard base-clip case).
+    """
+    spec = clip.get("motion_track")
+    if not spec:
+        return None
+    from vibestudio.video.tracking import (load_track,
+                                           points_to_overlay_expr)
+    points = spec.get("points")
+    if not points and spec.get("file"):
+        points = load_track(spec["file"])["points"]
+    if not points or len(points) < 2:
+        raise ProjectError(
+            f"Clip {clip['id']}: track spec needs 'points' (>=2) or 'file'.")
+    # map source-space coordinates to canvas space
+    src_path = spec.get("media") and project.media_entry_or_error(spec["media"])["path"]
+    if src_path:
+        from vibestudio.core.media import probe
+        info = probe(src_path)
+        sw, sh = info.width, info.height
+    else:
+        # same media as the clip itself
+        entry = project.media_entry_or_error(clip["media"])
+        sw = int(entry.get("width") or canvas[0])
+        sh = int(entry.get("height") or canvas[1])
+    W, H = canvas
+    fit = min(W / sw, H / sh)
+    ox = (W - sw * fit) / 2
+    oy = (H - sh * fit) / 2
+    mapped = [{"t": pt["t"],
+               "x": int(round(pt["x"] * fit + ox)),
+               "y": int(round(pt["y"] * fit + oy))}
+              for pt in points]
+    return points_to_overlay_expr(mapped)
+
+
 def _emit_overlay_units(add_stage, project, units, canvas, proj_fps,
                         compose_units, clip_filters, overlay_geometry,
                         track_name: str, media_path, media_lookup: bool = False) -> None:
@@ -469,7 +509,7 @@ def _emit_overlay_units(add_stage, project, units, canvas, proj_fps,
             unit_len = sum(durations) - sum(l["duration"] for l in unit_links if l)
 
         unit_start = float(first["start"])
-        compose_units.append({
+        unit_entry = {
             "file": unit_file, "start": unit_start,
             "end": unit_start + unit_len,
             "px": geom["px"], "py": geom["py"],
@@ -477,4 +517,10 @@ def _emit_overlay_units(add_stage, project, units, canvas, proj_fps,
             "blend": first.get("blend"),
             "full_canvas": geom["full_canvas"],
             "name": track_name,
-        })
+        }
+        track_exprs = _tracked_position_expr(first, project, canvas)
+        if track_exprs:
+            # tracked overlays follow the mapped position expression
+            unit_entry["x_expr"] = track_exprs["x_expr"]
+            unit_entry["y_expr"] = track_exprs["y_expr"]
+        compose_units.append(unit_entry)

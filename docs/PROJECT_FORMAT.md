@@ -99,6 +99,16 @@ Validate any edit with `vibe project validate`; recover with `vibe project recov
   real alpha channel through the pipeline (FFV1 intermediates preserve it).
 - **Media types.** `video | audio | image | comp | unknown`. `comp` points at a
   VibeMotion composition JSON rendered on demand during the pipeline.
+- **Motion tracking.** `vibe video track-motion` follows a region with OpenCV
+  template matching (`TM_SQDIFF_NORMED`; flat targets fall back to color-blob
+  tracking) and saves per-frame points to `.vibestudio/tracks/*.json`. Attach a
+  track to an overlay clip with a `motion_track` object to make it follow the
+  tracked point: `"motion_track": {"file": ".vibestudio/tracks/x.json",
+  "media": "media_01"}` — points are mapped from source pixel space to the
+  canvas and become piecewise-linear `overlay` x/y expressions.
+- **Curves.** `eq`/`grade` params accept `"curves": [[in,out], ...]` (0–255
+  control points, `channel` optional: all|r|g|b) rendered through the FFmpeg
+  `curves` filter; the image engine uses an equivalent numpy LUT.
 
 ## Workspace layout (`.vibestudio/`)
 

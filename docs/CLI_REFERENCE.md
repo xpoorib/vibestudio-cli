@@ -75,6 +75,7 @@ vibe video speed <clip> --factor 0.5        # 0.25..4
 vibe video reverse <clip>
 vibe video scenes <media> [--threshold 0.3]
 vibe video proxy <media> [--output PATH]
+vibe video track-motion <media> --region x,y,w,h [--start 0] [--end T] [--output PATH]
 ```
 Grades: cinematic, dark_tech, neon_cyberpunk, warm_film, cold_steel,
 vibrant_pop, bw_noir, high_retention, minimal_tech, ai_showcase.

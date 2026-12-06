@@ -60,7 +60,7 @@ def eq_filters(params: dict) -> list[str]:
     if not params:
         return out
     allowed = ("brightness", "contrast", "saturation", "gamma", "sharpen",
-               "temp", "hue", "exposure")
+               "temp", "hue", "exposure", "curves")
     unknown = [k for k in params if k not in allowed]
     if unknown:
         raise UsageError(
@@ -87,7 +87,33 @@ def eq_filters(params: dict) -> list[str]:
         amt = _c(params["sharpen"], 0.0, 3.0)
         if amt > 0:
             out.append(f"unsharp=5:5:{amt:.3f}")
+    if "curves" in params:
+        out.append(curves_filter(params["curves"]))
     return out
+
+
+def curves_filter(points: list, channel: str = "all") -> str:
+    """Tone curve from control points [[in,out],...] (0..255) -> ffmpeg curves."""
+    if not isinstance(points, list) or len(points) < 2:
+        raise UsageError("curves needs >= 2 [in, out] control points (0..255)")
+    mapped = []
+    for pt in points:
+        if not isinstance(pt, (list, tuple)) or len(pt) != 2:
+            raise UsageError(f"curves point {pt!r} must be [in, out]")
+        x, y = _c(pt[0], 0, 255), _c(pt[1], 0, 255)
+        mapped.append((x / 255.0, y / 255.0))
+    mapped.sort()
+    if mapped[0][0] > 0:
+        mapped.insert(0, (0.0, mapped[0][1] * 0.0 if mapped[0][1] > 0 else 0.0))
+        mapped[0] = (0.0, mapped[1][1] * 0.05)
+    if mapped[-1][0] < 1:
+        mapped.append((1.0, min(1.0, mapped[-1][1] + (1 - mapped[-1][1]) * 0.05)))
+    pts = " ".join(f"{x:.4f}/{y:.4f}" for x, y in mapped)
+    if channel not in ("all", "r", "g", "b"):
+        raise UsageError("curves channel must be all|r|g|b")
+    if channel == "all":
+        return f"curves='{pts}'"
+    return f"curves={channel}='{pts}'"
 
 
 def _c(v, lo, hi) -> float:

@@ -339,10 +339,10 @@ def compose_args(spec: dict) -> list[str]:
         shift = float(u["start"])
         end = float(u["end"])
         op = float(u.get("opacity", 1.0))
-        px, py = int(u.get("px", 0)), int(u.get("py", 0))
         out_label = f"vout" if i == len(units) - 1 else f"c{i}"
         chain = f"setpts=PTS-STARTPTS+{shift:.6f}/TB"
         blend = u.get("blend")
+        x_expr, y_expr = u.get("x_expr"), u.get("y_expr")
         if blend and u.get("full_canvas"):
             parts.append(f"[{i + 1}:v]{chain}[t{i}];")
             parts.append(f"[{prev}][t{i}]blend=all_mode={blend}:all_opacity={op:.4f}[{out_label}]")
@@ -350,7 +350,12 @@ def compose_args(spec: dict) -> list[str]:
             if op < 0.999:
                 chain += f",format=yuva420p,colorchannelmixer=aa={op:.4f}"
             parts.append(f"[{i + 1}:v]{chain}[t{i}];")
-            parts.append(f"[{prev}][t{i}]overlay={px}:{py}:eof_action=pass:"
+            if x_expr and y_expr:
+                # motion-tracked overlay: piecewise-linear position expressions
+                pos = (f"x='{x_expr}':y='{y_expr}'")
+            else:
+                pos = f"{int(u.get('px', 0))}:{int(u.get('py', 0))}"
+            parts.append(f"[{prev}][t{i}]overlay={pos}:eof_action=pass:"
                          f"enable='between(t,{shift:.6f},{end:.6f})'[{out_label}]")
         if i < len(units) - 1:
             parts.append(";")

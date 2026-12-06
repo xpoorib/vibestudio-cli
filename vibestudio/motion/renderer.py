@@ -64,6 +64,19 @@ def _blend(base: Image.Image, top: Image.Image, mode: str) -> Image.Image:
     return Image.fromarray(out, "RGBA")
 
 
+def _apply_layer_mask(img: Image.Image, layer: dict,
+                      canvas: tuple[int, int]) -> Image.Image:
+    """Layer mask: file path or generated shape; modulates layer alpha."""
+    from PIL import Image as PILImage
+    from vibestudio.image.document import _load_mask
+    m = _load_mask(layer["mask"], canvas)
+    strength = float(layer["mask"].get("strength", 1.0))
+    m = m.point(lambda v, s=strength: int(v * s))
+    from PIL import ImageChops
+    img.putalpha(ImageChops.multiply(img.split()[3], m))
+    return img
+
+
 def _render_layer_image(layer: dict, t: float, canvas: tuple[int, int]) -> Image.Image | None:
     ltype = layer.get("type", "text")
     if ltype == "adjustment":
@@ -77,6 +90,8 @@ def _render_layer_image(layer: dict, t: float, canvas: tuple[int, int]) -> Image
                                                          and img.size[1] >= canvas[1]) else img
     for fx in layer.get("effects", []):
         img = apply_effect(img, fx)
+    if layer.get("mask"):
+        img = _apply_layer_mask(img, layer, canvas)
     return img
 
 
