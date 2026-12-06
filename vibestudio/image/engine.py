@@ -137,18 +137,24 @@ def _draw_safe_guides(img: Image.Image, safe_fraction: float) -> Image.Image:
 
 def batch_process(inputs: list[str | Path], output_dir: str | Path, *,
                   ops_spec: dict, suffix: str = "", force: bool = False) -> list[Path]:
-    """Apply the same operation spec to many images (batch processing)."""
+    """Apply the same operation spec to many images (batch processing).
+
+    Without an explicit suffix/format the output keeps the input stem but a
+    '_vibe' suffix is added so processed files never shadow their sources or
+    collide with a second pass into the same folder.
+    """
     outdir = Path(output_dir)
     outdir.mkdir(parents=True, exist_ok=True)
     written: list[Path] = []
     fmt = ops_spec.get("format")
+    effective_suffix = suffix if suffix else ("" if fmt else "_vibe")
     for p in inputs:
         src = Path(p)
         if not src.is_file():
             raise InputError(f"Image not found: {src}")
         img = ops.load_image(src)
         img = _apply_op_spec(img, ops_spec)
-        name = src.stem + suffix + (f".{fmt}" if fmt else src.suffix)
+        name = src.stem + effective_suffix + (f".{fmt}" if fmt else src.suffix)
         out = safe_output_path(outdir / name, force)
         fmtkey = (fmt or src.suffix.lstrip(".")).lower()
         if fmtkey in ("jpg", "jpeg"):

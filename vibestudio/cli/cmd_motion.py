@@ -142,7 +142,10 @@ def register(sub) -> None:
 
     ps = msub.add_parser("add-to-timeline", help="register a rendered comp as project media")
     ps.add_argument("comp")
-    ps.add_argument("--render", default=None, help="render now to this mp4 first")
+    ps.add_argument("--render", nargs="?", const="auto", default=None,
+                    metavar="MP4",
+                    help="render the comp to an mp4 first (default output: "
+                         "<comp stem>.mp4 next to the composition)")
     ps.add_argument("--start", type=float, default=0.0)
     ps.add_argument("--track", default="G1")
     ps.add_argument("--scale", type=float, default=1.0)
@@ -423,8 +426,11 @@ def cmd_render(args) -> int:
 def cmd_add_to_timeline(args) -> int:
     proj = find_project(args.project)
     comp = Comp.load(args.comp)
+    comp_path = Path(args.comp).resolve()
     if args.render:
-        rendered = render_comp_to_file(comp, args.render, force=args.force)
+        out = (comp_path.parent / f"{comp_path.stem}.mp4"
+               if args.render == "auto" else Path(args.render))
+        rendered = render_comp_to_file(comp, out, force=args.force)
         entry = proj.add_media(rendered)
         proj.save()
         ok(f"Rendered and imported as {entry['id']}")
