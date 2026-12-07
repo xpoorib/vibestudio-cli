@@ -182,3 +182,72 @@ builds the timeline, attaches intro/outro comps, grades, and renders.
 vibe presets list | show <name> | grades | motion
 vibe doctor                              # dependency + capability report
 ```
+
+## vibe sound (VibeSound - Audition-style)
+```
+vibe sound generate out.wav --type tone|noise|silence|sweep [--freq 440] [--duration 5]
+vibe sound denoise <src> -o out.wav [--amount 18] [--floor -42] [--no-track]
+vibe sound eq <src> -o out.wav [--bass 4] [--treble -2] [--bands '[{"type":"peak","f":1000,"g":-3,"q":1}]']
+vibe sound compress <src> -o out.wav [--threshold -18] [--ratio 4] [--attack 20] [--release 250] [--makeup 0]
+vibe sound trim-silence <src> -o out.wav [--threshold -45]
+vibe sound pitch <src> -o out.wav --semitones 2       # duration preserved
+vibe sound speed <src> -o out.wav --factor 1.5        # pitch preserved
+vibe sound mix f1.wav f2.wav -o out.wav [--levels 1,0.5]
+vibe sound waveform <src> -o img.png [--mode waveform|spectrogram] [--size 1600x320]
+vibe sound stats <src> [--json]                       # real volumedetect + EBU R128
+```
+
+## vibe vector (VibeVector - Illustrator-style)
+```
+vibe vector create out.svg --canvas 1080x1080 [--background #FFF]
+vibe vector add doc.svg --shape rect|ellipse|polygon|star|line|polyline --params '{"x":..,"fill":"#FF0055"}'
+vibe vector add-text doc.svg --text "HI" --x 40 --y 100 --size 48 [--fill #111] [--rotation 15]
+vibe vector export doc.svg -o out.svg                 # real SVG (XML) output
+vibe vector render doc.svg -o out.png [--scale 2]     # rasterizes the same subset
+vibe vector info doc.svg
+```
+Shapes accept `fill` as one color or a two-color linear-gradient list, plus
+`stroke`, `stroke_width`, `opacity`, `rotation`. The raster renderer supports
+exactly the SVG subset this engine writes (honest output).
+
+## vibe light (VibeLight - Lightroom-style)
+```
+vibe light catalog <folder> [--recursive]              # .vibe-light/catalog.json
+vibe light list <folder> [--min-stars N] [--picks-only] [--json]
+vibe light rate <folder> <image> --stars 0..5 [--flag pick|reject] [--clear-flag]
+vibe light presets
+vibe light develop <folder> <image> -o out.jpg --preset natural|punch|warm|cool|moody|bw|reel_pop [--params '{}']
+vibe light batch-develop <folder> -d out/ --preset warm [--min-stars 3] [--picks-only]
+vibe light contact-sheet <folder> -o sheet.jpg [--cols 4] [--tile 320]
+vibe light export <folder> <image> -o out.jpg [--max-side 1080] [--quality 90]
+vibe light duplicates <folder> [--json]                # exact + perceptual hashes
+```
+
+## vibe layout (VibeLayout - InDesign-style)
+```
+vibe layout create doc.vibelayout --page-size reel|story|post|hd|a4|WxH
+vibe layout title-card doc.vibelayout --title "T" --subtitle "S" [--style dark_tech|neon|minimal|warm]
+vibe layout add-text doc.vibelayout --text "..." --position x,y|center [--size 54] [--color #FFF]
+vibe layout add-image doc.vibelayout image.jpg --position 0,0 [--fit 800x300]
+vibe layout storyboard doc.vibelayout img1 img2 ... [--captions "c1|c2"]
+vibe layout render doc.vibelayout -o out.pdf [--format pdf|png]
+```
+Multi-page documents rendered through the real VibeImage layer pipeline;
+PDF output is a real multi-page PDF.
+
+## vibe encode (VibeEncode - Media Encoder-style)
+```
+vibe encode presets
+vibe encode file <src> -o out.mp4 --preset reel1080|youtube1080|hd720fast|webm|gif|mp3|prores
+vibe encode queue f1 f2 ... -d out/ --preset reel1080 [--force] [--json]
+```
+Each job is a real FFmpeg encode validated by re-probing; queue writes an
+`encode-report-*.json` next to the outputs.
+
+## vibe bridge (VibeBridge - Bridge-style)
+```
+vibe bridge scan <folder> [--no-recursive] [--verify] [-o inventory.json|csv] [--json]
+vibe bridge duplicates <folder> [--json]
+vibe bridge contact-sheet <folder> -o sheet.jpg [--cols 4]
+```
+`--verify` decodes every media file end-to-end (real integrity check).
