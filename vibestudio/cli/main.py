@@ -59,6 +59,12 @@ def build_parser() -> argparse.ArgumentParser:
     from vibestudio.cli.cmd_presets import register as reg_presets
     from vibestudio.cli.cmd_agent import register as reg_agent
     from vibestudio.cli.cmd_doctor import register as reg_doctor
+    from vibestudio.cli.cmd_sound import register as reg_sound
+    from vibestudio.cli.cmd_vector import register as reg_vector
+    from vibestudio.cli.cmd_light import register as reg_light
+    from vibestudio.cli.cmd_layout import register as reg_layout
+    from vibestudio.cli.cmd_encode import register as reg_encode
+    from vibestudio.cli.cmd_bridge import register as reg_bridge
 
     reg_project(sub)
     reg_media(sub)
@@ -70,6 +76,12 @@ def build_parser() -> argparse.ArgumentParser:
     reg_presets(sub)
     reg_agent(sub)
     reg_doctor(sub)
+    reg_sound(sub)
+    reg_vector(sub)
+    reg_light(sub)
+    reg_layout(sub)
+    reg_encode(sub)
+    reg_bridge(sub)
     return root
 
 

@@ -24,6 +24,12 @@ vibe render --output reel.mp4 --quality high
 | **VibeMotion** | Compositions with layers, keyframes + easing (linear/in/out/inout/sine/back/bounce/elastic/expo), kinetic typography, glow/blur/shadow/wave/vignette/scanlines/pixelate/outline/chroma-key, layer masks, particles, camera moves, motion blur, blend modes, intro/outro/lower-third/logo-reveal builders | NumPy, Pillow, FFmpeg |
 | **VibeImage** | Layered documents, 12 blend modes, masks, adjustments, background removal (optional local `rembg` u2net model, or built-in flood-fill for uniform backgrounds), Instagram-safe thumbnails with guide overlays, batch processing | Pillow, OpenCV |
 | **Agent** | `vibe agent "create a 20-second cinematic reel about AI programming"` — plans a storyboard from *your real media*, builds the timeline, adds motion graphics, grades and renders. Rule-based, works offline; optional local Ollama refinement | Local only |
+| **VibeSound** | Audio DSP: spectral denoise, parametric EQ, compressor, silence trim, pitch/speed (duration/pitch-preserving), mixdown, tone/noise generation, waveform & spectrogram images, real loudness stats | FFmpeg |
+| **VibeVector** | Vector documents exported as **real SVG** (rect/ellipse/polygon/star/line/text, gradients, strokes, opacity, rotation) + a raster renderer for exactly the same SVG subset | XML, Pillow, NumPy |
+| **VibeLight** | Photo catalog (JSON, no daemon), star ratings + pick/reject flags, develop presets through the real adjustment pipeline, contact sheets, export/resize, exact + perceptual duplicate detection | Pillow |
+| **VibeLayout** | Multi-page documents (title cards, storyboards) rendered through the VibeImage pipeline and exported to a **real multi-page PDF** (or per-page PNGs) | Pillow |
+| **VibeEncode** | Preset-driven batch transcoding (Reel 1080, YouTube, WebM, GIF palette, MP3, ProRes) with progress and JSON encode reports — every job re-probed | FFmpeg |
+| **VibeBridge** | Project-free media browsing: metadata inventory of any folder (JSON/CSV), full-decode `--verify`, duplicates, contact sheets | ffprobe, Pillow |
 
 ## Honesty guarantees
 
@@ -126,6 +132,23 @@ vibe video track-motion interview.mp4 --region 700,200,220,260
 The overlay (PiP, logo, caption box) then follows the tracked point through
 the whole render — piecewise-linear FFmpeg overlay expressions, no interpolation
 library needed.
+
+### New engines (sound / vector / light / layout / encode / bridge)
+```bash
+vibe sound stats podcast.wav                       # loudness, peaks (real analysis)
+vibe sound denoise noisy.wav -o clean.wav --amount 20
+vibe sound waveform song.mp3 -o wave.png --mode spectrogram
+vibe vector create logo.svg --canvas 1080x1080
+vibe vector add logo.svg --shape star --params '{"x":540,"y":540,"r":400,"fill":"#FACC15"}'
+vibe vector render logo.svg -o logo.png --scale 2  # SVG stays editable
+vibe light catalog ~/Photos && vibe light rate ~/Photos img.jpg --stars 5 --flag pick
+vibe light develop ~/Photos img.jpg -o graded.jpg --preset punch
+vibe layout create doc.vibelayout --page-size reel && vibe layout title-card doc.vibelayout --title "EP 12"
+vibe layout storyboard doc.vibelayout s1.png s2.png s3.png --captions "A|B|C"
+vibe layout render doc.vibelayout -o doc.pdf       # real multi-page PDF
+vibe encode queue *.mp4 -d out/ --preset reel1080  # Media-Encoder-style batch
+vibe bridge scan ~/footage --verify -o inventory.csv
+```
 
 ### Agent
 ```bash
